@@ -10,7 +10,7 @@ use aptos_indexer_processor_sdk::{
 };
 use async_trait::async_trait;
 use diesel::sql_types::{Array, BigInt, Nullable, Text};
-use diesel_async::{AsyncConnection, RunQueryDsl, scoped_futures::ScopedFutureExt};
+use diesel_async::{AsyncConnection, RunQueryDsl};
 use std::collections::BTreeMap;
 
 /// Advances an account's watermark, or affects no row when the stored state is
@@ -84,14 +84,11 @@ impl Processable for MultisigAccountStorer {
             .await
             .map_err(|e| store_error(&format!("pool error: {e}")))?;
         // The map's order is the lock order, shared by every writer.
-        conn.transaction(|tx| {
-            async move {
-                for (multisig_address, snapshot) in &snapshots {
-                    store_snapshot(tx, multisig_address, snapshot).await?;
-                }
-                Ok::<(), diesel::result::Error>(())
+        conn.transaction(async |tx| {
+            for (multisig_address, snapshot) in &snapshots {
+                store_snapshot(tx, multisig_address, snapshot).await?;
             }
-            .scope_boxed()
+            Ok::<(), diesel::result::Error>(())
         })
         .await
         .map_err(|e| store_error(&e))?;
