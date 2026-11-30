@@ -15,6 +15,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   Integration-tests:
     runs-on: runs-on,runner=2cpu-linux-x64,run-id=${{ github.run_id }}
