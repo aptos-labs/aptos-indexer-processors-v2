@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '0 9 * * *'  # This runs the workflow every day at 9:00 AM UTC
 
+permissions:
+  contents: read
+
 jobs:
 
   nightly-run:
