@@ -11,7 +11,7 @@ runs:
   using: "composite"
   steps:
     # Ensures to use the Rust toolchain version
-    - uses: dsherret/rust-toolchain-file@v1
+    - uses: dsherret/rust-toolchain-file@3551321aa44dd44a0393eb3b6bdfbc5d25ecf621 # v1
     - name: Install Dependencies
       run: |
         sudo apt update && sudo apt install libdw-dev protobuf-compiler

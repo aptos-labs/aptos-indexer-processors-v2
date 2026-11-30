@@ -12,10 +12,9 @@ runs:
       shell: bash
 
     # Ensures to use the Rust toolchain version
-    - uses: dsherret/rust-toolchain-file@v1
-    - uses: actions-rs/toolchain@16499b5e05bf2e26879000db0c1d13f7e13fa3af # pin@v1
+    - uses: dsherret/rust-toolchain-file@3551321aa44dd44a0393eb3b6bdfbc5d25ecf621 # v1
+    - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       with:
-        override: true
         components: rustfmt, clippy
 
     # rust-cache action will cache ~/.cargo and ./target
