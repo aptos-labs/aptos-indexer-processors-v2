@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write #required for GCP Workload Identity federation
 
 jobs:
   lint-test:
@@ -26,6 +25,9 @@ jobs:
 
   copy-processor-images:
     # Run on a machine with more local storage for large docker images
+    permissions:
+      contents: read
+      id-token: write #required for GCP Workload Identity federation
     runs-on: ubuntu-latest
     needs: lint-test
     steps:
