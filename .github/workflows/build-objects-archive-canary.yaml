@@ -1,0 +1,34 @@
+name: Build objects archive canary image
+
+on:
+  push:
+    branches: ['objects-archive-canary/**']
+    paths:
+      - '.github/workflows/build-objects-archive-canary.yaml'
+      - '.github/actions/docker-setup/**'
+      - 'scripts/objects_archive_canary/**'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      IMAGE: us-docker.pkg.dev/aptos-registry/docker/objects-archive-canary
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/docker-setup
+        with:
+          GCP_SERVICE_ACCOUNT_EMAIL: ${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+      - name: Build and publish linux/amd64 image
+        run: |
+          docker buildx build --platform linux/amd64 --push \
+            --tag "$IMAGE:$GITHUB_SHA" \
+            --metadata-file "$RUNNER_TEMP/objects-image.json" \
+            scripts/objects_archive_canary
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/objects-image.json")
+          printf 'Canary image: %s@%s\n' "$IMAGE" "$digest" >> "$GITHUB_STEP_SUMMARY"

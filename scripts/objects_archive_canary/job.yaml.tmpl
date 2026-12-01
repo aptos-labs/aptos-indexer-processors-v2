@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: objects-archive-__RUN_ID__
+  namespace: indexer-v2-mainnet-apne1
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      serviceAccountName: objects-archive-canary
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: alloydb-auth-proxy
+          image: __APPROVED_ALLOYDB_PROXY_IMAGE_BY_DIGEST__
+          restartPolicy: Always
+          args:
+            - --psc
+            - --auto-iam-authn
+            - --max-connections=2
+            - --health-check
+            - --http-address=0.0.0.0
+            - projects/aptos-platform-compute-0/locations/asia-northeast1/clusters/indexer-v2-mainnet-apne1/instances/indexer-v2-mainnet-apne1-regularpri
+          startupProbe:
+            httpGet:
+              path: /readiness
+              port: 9090
+            periodSeconds: 2
+            failureThreshold: 15
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: exporter
+          image: __CI_BUILT_EXPORTER_IMAGE_BY_DIGEST__
+          args: [--start, "6328189744", --end, "6328209743", --run-id, "__RUN_ID__", --gcs]
+          env:
+            - name: PGHOST
+              value: "127.0.0.1"
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              value: "__ALLOYDB_IAM_DATABASE_USERNAME__"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
