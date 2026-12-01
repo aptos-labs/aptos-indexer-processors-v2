@@ -24,7 +24,7 @@ anyhow = "1.0.105"
 # https://github.com/aptos-labs/aptos-indexer-processors/pull/325
 # Do NOT enable the testing_framework feature here, it is conditionally enabled as a dev dependency
 # in the integration-tests/Cargo.toml file.
-aptos-indexer-processor-sdk = { git = "https://github.com/aptos-labs/aptos-indexer-processor-sdk.git", rev = "2671f35ec12532299cd82db156196b3bb15e855b", features = [
+aptos-indexer-processor-sdk = { git = "https://github.com/aptos-labs/aptos-indexer-processor-sdk.git", rev = "6dcdf0c42b65392f3697edc2f03a36b864f807e8", features = [
     "postgres_partial",
 ] }
 aptos-indexer-test-transactions = { git = "https://github.com/aptos-labs/aptos-core.git", rev = "5a42c96be3ac94ef85ab6e53b618390dd343852f" }
@@ -50,7 +50,7 @@ diesel = { version = "~2.3", features = [
     "numeric",
     "serde_json",
 ] }
-diesel-async = { version = "0.7.4", features = [
+diesel-async = { version = "0.9.0", features = [
     "async-connection-wrapper",
     "postgres",
     "bb8",

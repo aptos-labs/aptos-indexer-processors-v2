@@ -33,7 +33,7 @@ use diesel::{
     query_dsl::methods::FilterDsl,
     sql_types::{Array, BigInt, Bytea, Integer, Nullable, Text},
 };
-use diesel_async::{AsyncConnection, RunQueryDsl, scoped_futures::ScopedFutureExt};
+use diesel_async::{AsyncConnection, RunQueryDsl};
 use std::{collections::HashMap, hash::Hash};
 
 /// Bounds the array a single hand-written statement binds.
@@ -168,18 +168,15 @@ impl Processable for ShelbyBlobsStorer {
             self.conn_pool.get().await.map_err(|e| {
                 store_error(start_version, end_version, &format!("pool error: {e}"))
             })?;
-        conn.transaction(|tx| {
-            async move {
-                insert_objects_in_chunks(tx, &multipart_objects, object_chunk_size).await?;
-                promote_manifests(tx, &sealed_uploads).await?;
-                promote_upload_metadata(tx, &sealed_uploads).await?;
-                drop_orphaned_manifests(tx, &orphaned_manifests).await?;
-                delete_objects(tx, &object_deletions).await?;
-                retire_uploads(tx, &retired_uploads).await?;
-                remove_pending_blobs(tx, &pending_blob_removals).await?;
-                Ok::<(), diesel::result::Error>(())
-            }
-            .scope_boxed()
+        conn.transaction(async |tx| {
+            insert_objects_in_chunks(tx, &multipart_objects, object_chunk_size).await?;
+            promote_manifests(tx, &sealed_uploads).await?;
+            promote_upload_metadata(tx, &sealed_uploads).await?;
+            drop_orphaned_manifests(tx, &orphaned_manifests).await?;
+            delete_objects(tx, &object_deletions).await?;
+            retire_uploads(tx, &retired_uploads).await?;
+            remove_pending_blobs(tx, &pending_blob_removals).await?;
+            Ok::<(), diesel::result::Error>(())
         })
         .await
         .map_err(|e| store_error(start_version, end_version, &e))?;
