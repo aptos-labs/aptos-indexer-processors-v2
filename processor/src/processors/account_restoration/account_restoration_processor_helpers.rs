@@ -82,16 +82,19 @@ pub fn parse_account_restoration_models(
                 return (auth_key_account_addresses, public_key_auth_keys);
             }
 
-            // At the end of this loop we'll get all account addresses and their corresponding auth keys
-            // with the following conditions:
-            // 1. Key rotation transaction
-            // 2. Auth key is different from account address
-            // 3. Multi-key transaction
-
+            let is_unverified_rotation = ROTATE_AUTH_KEY_UNVERIFIED_ENTRY_FUNCTIONS
+                .contains(&entry_function_id_str.as_deref().unwrap_or(""));
             let key_rotation_event = KeyRotationToPublicKeyEvent::from_transaction(txn);
-            let mut multi_key_helper = signature.as_ref().and_then(|sig| {
-                PublicKeyAuthKeyHelper::get_multi_key_from_signature(sig, txn_version)
-            });
+            let multi_key_helper = if let Some(event) = &key_rotation_event {
+                PublicKeyAuthKeyHelper::create_helper_from_key_rotation_event(event, txn_version)
+            } else if is_unverified_rotation {
+                // The signer proves the old key, not the replacement auth key.
+                None
+            } else {
+                signature.as_ref().and_then(|sig| {
+                    PublicKeyAuthKeyHelper::get_multi_key_from_signature(sig, txn_version)
+                })
+            };
             for wsc in transaction_info.changes.iter() {
                 if let Change::WriteResource(wr) = wsc.change.as_ref().unwrap()
                     && let Some(V2TokenResource::Account(account)) =
@@ -99,18 +102,11 @@ pub fn parse_account_restoration_models(
                 {
                     let auth_key = standardize_address(&account.authentication_key);
                     let account_address = standardize_address(&wr.address);
-                    // If the this isn't a change on the sender account (i.e. it is a change of a recipient
-                    // account's token resource), we skip.
                     if sender.as_ref() != Some(&account_address) {
                         continue;
                     }
 
-                    // If the transaction is an unverified key rotation transaction, we need to insert the auth key account address
-                    // with is_auth_key_used set to false.  This allows us to filter out accounts that are not actually owned by the
-                    // owner of the auth key.
-                    if ROTATE_AUTH_KEY_UNVERIFIED_ENTRY_FUNCTIONS
-                        .contains(&entry_function_id_str.as_deref().unwrap_or(""))
-                    {
+                    if is_unverified_rotation {
                         auth_key_account_addresses.insert(
                             account_address.clone(),
                             AuthKeyAccountAddress {
@@ -120,13 +116,7 @@ pub fn parse_account_restoration_models(
                                 is_auth_key_used: false,
                             },
                         );
-                    }
-                    // In all other cases
-                    // - If the transaction is a verified key rotation transaction
-                    // - If the transaction is a multi-key transaction
-                    // - If the transaction is on a rotated account
-                    // we need to insert the auth key account address with is_auth_key_used set to true.
-                    else if ROTATE_AUTH_KEY_ENTRY_FUNCTIONS
+                    } else if ROTATE_AUTH_KEY_ENTRY_FUNCTIONS
                         .contains(&entry_function_id_str.as_deref().unwrap_or(""))
                         || auth_key != account_address
                         || multi_key_helper.is_some()
@@ -143,15 +133,6 @@ pub fn parse_account_restoration_models(
                         );
                     }
                 }
-            }
-
-            // If there is a KeyRotationToPublicKeyEvent event, use the PublicKeyAuthKeyHelper constructed from it instead.
-            // In the case of a single key, there is no helper to construct.
-            if let Some(key_rotation_event) = key_rotation_event {
-                multi_key_helper = PublicKeyAuthKeyHelper::create_helper_from_key_rotation_event(
-                    &key_rotation_event,
-                    txn_version,
-                );
             }
 
             if let Some(helper) = &multi_key_helper
