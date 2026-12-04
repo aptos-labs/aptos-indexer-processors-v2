@@ -11,7 +11,7 @@ permissions:
 jobs:
 
   nightly-run:
-    runs-on: runs-on,cpu=2,image=aptos-ubuntu-x64,run-id=${{ github.run_id }}
+    runs-on: runs-on,cpu=2,family=m7a+m7i-flex,image=aptos-ubuntu-x64,run-id=${{ github.run_id }}
 
     steps:
       - name: Checkout code
