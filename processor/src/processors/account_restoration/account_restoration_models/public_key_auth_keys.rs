@@ -197,7 +197,13 @@ impl PublicKeyAuthKeyHelper {
                     );
                     return None;
                 };
-                let multi_key: MultiKey = bcs::from_bytes(&event.public_key).unwrap();
+                let multi_key: MultiKey = match bcs::from_bytes(&event.public_key) {
+                    Ok(multi_key) => multi_key,
+                    Err(error) => {
+                        tracing::warn!(transaction_version, %error, "Invalid MultiKey in rotation event");
+                        return None;
+                    },
+                };
                 let mut keys = vec![];
                 for (i, public_key) in multi_key.public_keys.iter().enumerate() {
                     keys.push(PublicKeyAuthKeyHelperInner {
@@ -284,11 +290,9 @@ fn any_public_key_to_serialized_string(key: &AnyPublicKey) -> String {
     // The type is 1-indexed in the proto, but 0-indexed in the code so we subtract 1
     let mut combined = hex::encode([(key.r#type as u8) - 1]);
 
-    // Add the length of the public key depending on the type
-    // The length is 32 for ed25519, 65 for secp256k1 and secp256r1
-    // In hex, 32 encodes to 20 and 65 encodes to 41
+    // These fixed-size keys serialize as BCS byte vectors.
     match key.r#type() {
-        AnyPublicKeyEnum::Ed25519 => {
+        AnyPublicKeyEnum::Ed25519 | AnyPublicKeyEnum::SlhDsaSha2128s => {
             combined.push_str("20");
         },
         AnyPublicKeyEnum::Secp256k1Ecdsa => {
@@ -299,8 +303,6 @@ fn any_public_key_to_serialized_string(key: &AnyPublicKey) -> String {
         },
         AnyPublicKeyEnum::Keyless => {},
         AnyPublicKeyEnum::FederatedKeyless => {},
-        // TODO: Add the correct BCS length prefix once the public key size is confirmed.
-        AnyPublicKeyEnum::SlhDsaSha2128s => {},
         AnyPublicKeyEnum::Unspecified => {
             tracing::warn!("Unspecified public key type not supported");
         },
@@ -332,12 +334,18 @@ pub enum AnyPublicKeyStruct {
     FederatedKeyless {
         public_key: FederatedKeylessPublicKey,
     },
+    SlhDsaSha2128s {
+        public_key: Vec<u8>,
+    },
 }
 
 impl AnyPublicKeyStruct {
     pub fn to_string_without_variant(&self) -> String {
         match self {
-            AnyPublicKeyStruct::Ed25519 { public_key } => format!("0x{}", hex::encode(public_key)),
+            AnyPublicKeyStruct::Ed25519 { public_key }
+            | AnyPublicKeyStruct::SlhDsaSha2128s { public_key } => {
+                format!("0x{}", hex::encode(public_key))
+            },
             AnyPublicKeyStruct::Secp256k1Ecdsa { public_key } => {
                 format!("0x{}", hex::encode(public_key))
             },
@@ -360,6 +368,7 @@ impl AnyPublicKeyStruct {
             AnyPublicKeyStruct::Secp256r1Ecdsa { .. } => "secp256r1_ecdsa".to_string(),
             AnyPublicKeyStruct::Keyless { .. } => "keyless".to_string(),
             AnyPublicKeyStruct::FederatedKeyless { .. } => "federated_keyless".to_string(),
+            AnyPublicKeyStruct::SlhDsaSha2128s { .. } => "slh_dsa_sha2_128s".to_string(),
         }
     }
 }

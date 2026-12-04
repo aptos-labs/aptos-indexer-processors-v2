@@ -175,10 +175,17 @@ pub fn parse_multi_key_signature(
 
     let public_key_indices = get_public_key_indices_from_multi_key_signature(s);
 
-    for (index, signature) in s.signatures.iter().enumerate() {
-        let any_public_key = s.public_keys.as_slice().get(index).unwrap();
+    for (index, indexed_signature) in s.signatures.iter().enumerate() {
+        let Some(any_public_key) = s.public_keys.get(indexed_signature.index as usize) else {
+            tracing::warn!(
+                transaction_version,
+                public_key_index = indexed_signature.index,
+                "MultiKey signature references a missing public key"
+            );
+            continue;
+        };
         let public_key = &any_public_key.public_key;
-        let any_signature = signature.signature.as_ref().unwrap();
+        let any_signature = indexed_signature.signature.as_ref().unwrap();
         let signature_bytes = get_any_signature_bytes(any_signature);
         let any_signature_type = get_any_signature_type(any_signature);
         let any_public_key_type = get_any_public_key_type(any_public_key);
