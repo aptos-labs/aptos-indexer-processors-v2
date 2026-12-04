@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   Integration-tests:
-    runs-on: runs-on,runner=2cpu-linux-x64,run-id=${{ github.run_id }}
+    runs-on: runs-on,cpu=2,image=aptos-ubuntu-x64,run-id=${{ github.run_id }}
 
     steps:
       - name: Checkout code
