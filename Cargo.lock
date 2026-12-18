@@ -118,7 +118,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 [[package]]
 name = "aptos-indexer-processor-sdk"
 version = "0.2.0"
-source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?rev=9ee018c187806c812449fd3a27ddbadcd0c7f738#9ee018c187806c812449fd3a27ddbadcd0c7f738"
+source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?tag=aptos-indexer-processor-sdk-v2.5.0#772760955b0e0b83a3176e2a5c80dc26f806a826"
 dependencies = [
  "ahash",
  "anyhow",
@@ -182,7 +182,7 @@ source = "git+https://github.com/aptos-labs/aptos-core.git?rev=b7d7c56eeb936c489
 [[package]]
 name = "aptos-indexer-transaction-stream"
 version = "0.1.0"
-source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?rev=9ee018c187806c812449fd3a27ddbadcd0c7f738#9ee018c187806c812449fd3a27ddbadcd0c7f738"
+source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?tag=aptos-indexer-processor-sdk-v2.5.0#772760955b0e0b83a3176e2a5c80dc26f806a826"
 dependencies = [
  "anyhow",
  "aptos-moving-average",
@@ -205,7 +205,7 @@ dependencies = [
 [[package]]
 name = "aptos-moving-average"
 version = "0.1.0"
-source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?rev=9ee018c187806c812449fd3a27ddbadcd0c7f738#9ee018c187806c812449fd3a27ddbadcd0c7f738"
+source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?tag=aptos-indexer-processor-sdk-v2.5.0#772760955b0e0b83a3176e2a5c80dc26f806a826"
 dependencies = [
  "chrono",
 ]
@@ -2252,7 +2252,7 @@ dependencies = [
 [[package]]
 name = "instrumented-channel"
 version = "0.1.0"
-source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?rev=9ee018c187806c812449fd3a27ddbadcd0c7f738#9ee018c187806c812449fd3a27ddbadcd0c7f738"
+source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?tag=aptos-indexer-processor-sdk-v2.5.0#772760955b0e0b83a3176e2a5c80dc26f806a826"
 dependencies = [
  "delegate",
  "derive_builder",
@@ -3983,7 +3983,7 @@ dependencies = [
 [[package]]
 name = "sample"
 version = "0.1.0"
-source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?rev=9ee018c187806c812449fd3a27ddbadcd0c7f738#9ee018c187806c812449fd3a27ddbadcd0c7f738"
+source = "git+https://github.com/aptos-labs/aptos-indexer-processor-sdk.git?tag=aptos-indexer-processor-sdk-v2.5.0#772760955b0e0b83a3176e2a5c80dc26f806a826"
 dependencies = [
  "tracing",
 ]
