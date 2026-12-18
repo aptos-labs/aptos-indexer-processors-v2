@@ -21,6 +21,7 @@ use aptos_indexer_processor_sdk::aptos_protos::transaction::v1::{
 };
 use field_count::FieldCount;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 
 pub type PublicKeyAuthKeyMapping = AHashMap<(String, String, String, bool), PublicKeyAuthKey>;
 
@@ -42,10 +43,11 @@ const MAX_ACCOUNT_PUBLIC_KEY_LENGTH: usize = 13000;
     PartialEq,
     Eq,
 )]
-#[diesel(primary_key(auth_key, public_key))]
+#[diesel(primary_key(auth_key, public_key_hash, public_key_type))]
 #[diesel(table_name = public_key_auth_keys)]
 pub struct PublicKeyAuthKey {
     pub public_key: String,
+    pub public_key_hash: String,
     pub public_key_type: String,
     pub auth_key: String,
     pub account_public_key: String,
@@ -55,9 +57,19 @@ pub struct PublicKeyAuthKey {
 }
 
 impl PublicKeyAuthKey {
-    pub fn pk(&self) -> (String, String) {
-        (self.auth_key.clone(), self.public_key.clone())
+    pub fn pk(&self) -> (String, String, String) {
+        (
+            self.auth_key.clone(),
+            self.public_key_hash.clone(),
+            self.public_key_type.clone(),
+        )
     }
+}
+
+/// Lowercase hex SHA-256 of the UTF-8 bytes of `public_key`, which keys the
+/// table: a full ML-DSA-44 key is too long for a btree index row.
+pub fn public_key_hash(public_key: &str) -> String {
+    hex::encode(Sha256::digest(public_key.as_bytes()))
 }
 
 #[derive(Debug)]
@@ -235,6 +247,7 @@ impl PublicKeyAuthKeyHelper {
             .iter()
             .map(|key| PublicKeyAuthKey {
                 public_key: key.public_key.clone(),
+                public_key_hash: public_key_hash(&key.public_key),
                 public_key_type: key.public_key_type.clone(),
                 auth_key: auth_key.to_string(),
                 account_public_key: helper.account_public_key.clone(),
@@ -301,6 +314,10 @@ fn any_public_key_to_serialized_string(key: &AnyPublicKey) -> String {
         AnyPublicKeyEnum::Secp256r1Ecdsa => {
             combined.push_str("41");
         },
+        // 1312 bytes, whose ULEB128 encoding is a0 0a.
+        AnyPublicKeyEnum::MlDsa44 => {
+            combined.push_str("a00a");
+        },
         AnyPublicKeyEnum::Keyless => {},
         AnyPublicKeyEnum::FederatedKeyless => {},
         AnyPublicKeyEnum::Unspecified => {
@@ -337,13 +354,17 @@ pub enum AnyPublicKeyStruct {
     SlhDsaSha2128s {
         public_key: Vec<u8>,
     },
+    MlDsa44 {
+        public_key: Vec<u8>,
+    },
 }
 
 impl AnyPublicKeyStruct {
     pub fn to_string_without_variant(&self) -> String {
         match self {
             AnyPublicKeyStruct::Ed25519 { public_key }
-            | AnyPublicKeyStruct::SlhDsaSha2128s { public_key } => {
+            | AnyPublicKeyStruct::SlhDsaSha2128s { public_key }
+            | AnyPublicKeyStruct::MlDsa44 { public_key } => {
                 format!("0x{}", hex::encode(public_key))
             },
             AnyPublicKeyStruct::Secp256k1Ecdsa { public_key } => {
@@ -369,6 +390,7 @@ impl AnyPublicKeyStruct {
             AnyPublicKeyStruct::Keyless { .. } => "keyless".to_string(),
             AnyPublicKeyStruct::FederatedKeyless { .. } => "federated_keyless".to_string(),
             AnyPublicKeyStruct::SlhDsaSha2128s { .. } => "slh_dsa_sha2_128s".to_string(),
+            AnyPublicKeyStruct::MlDsa44 { .. } => "ml_dsa_44".to_string(),
         }
     }
 }

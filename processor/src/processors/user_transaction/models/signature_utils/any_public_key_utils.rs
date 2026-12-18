@@ -14,6 +14,7 @@ pub fn get_any_public_key_type(any_public_key: &AnyPublicKey) -> String {
         AnyPublicKeyEnum::Keyless => "keyless".to_string(),
         AnyPublicKeyEnum::FederatedKeyless => "federated_keyless".to_string(),
         AnyPublicKeyEnum::SlhDsaSha2128s => "slh_dsa_sha2_128s".to_string(),
+        AnyPublicKeyEnum::MlDsa44 => "ml_dsa_44".to_string(),
         AnyPublicKeyEnum::Unspecified => {
             tracing::warn!("Unspecified public key type not supported");
             "unknown".to_string()

@@ -857,9 +857,8 @@ diesel::table! {
 }
 
 diesel::table! {
-    public_key_auth_keys (auth_key, public_key, public_key_type) {
-        #[max_length = 500]
-        public_key -> Varchar,
+    public_key_auth_keys (auth_key, public_key_hash, public_key_type) {
+        public_key -> Text,
         #[max_length = 50]
         public_key_type -> Varchar,
         #[max_length = 66]
@@ -870,6 +869,8 @@ diesel::table! {
         signature_type -> Varchar,
         #[max_length = 13000]
         account_public_key -> Nullable<Varchar>,
+        #[max_length = 64]
+        public_key_hash -> Varchar,
     }
 }
 

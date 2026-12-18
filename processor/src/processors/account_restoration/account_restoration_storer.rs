@@ -129,7 +129,7 @@ pub fn insert_public_key_auth_keys_query(
 
     diesel::insert_into(schema::public_key_auth_keys::table)
         .values(items_to_insert)
-        .on_conflict((auth_key, public_key, public_key_type))
+        .on_conflict((auth_key, public_key_hash, public_key_type))
         .do_update()
         .set((
             account_public_key.eq(excluded(account_public_key)),

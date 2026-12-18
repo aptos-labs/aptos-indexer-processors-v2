@@ -6,7 +6,8 @@
     "is_public_key_used": false,
     "last_transaction_version": 6617355090,
     "signature_type": "multi_ed25519_signature",
-    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02"
+    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02",
+    "public_key_hash": "52a6b4722627a5531bda2fed17c08d3f5043576b4d0d96bc5ae3e593a8d052c7"
   },
   {
     "public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86",
@@ -15,7 +16,8 @@
     "is_public_key_used": true,
     "last_transaction_version": 6617355090,
     "signature_type": "multi_ed25519_signature",
-    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02"
+    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02",
+    "public_key_hash": "b2018dc206805383601387f7ded961797fe20dc011ae98a0c493f22f295205f9"
   },
   {
     "public_key": "0xd04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c9778737",
@@ -24,6 +26,7 @@
     "is_public_key_used": true,
     "last_transaction_version": 6617355090,
     "signature_type": "multi_ed25519_signature",
-    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02"
+    "account_public_key": "0x9b975ea61923c41f6ed7c1711193691b4685804a75071a83e9e5dcc9df2bdb86d04ab232742bb4ab3a1368bd4615e4e6d0224ab71a016baf8520a332c97787373ad989efdbd5e8ce73df2fa8075385c9901c35b31e6b873c9af44fb0250ff4bd02",
+    "public_key_hash": "436f92e00695ea2f3ef9908fef1bf03ff5892276dbbdd8bfb0ffed64747bc853"
   }
 ]

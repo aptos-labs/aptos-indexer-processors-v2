@@ -21,7 +21,7 @@ pub struct AuthKeyAccountAddress {
 #[derive(
     Clone, Debug, Default, Deserialize, FieldCount, Identifiable, Insertable, Serialize, Queryable,
 )]
-#[diesel(primary_key(auth_key, public_key))]
+#[diesel(primary_key(auth_key, public_key_hash, public_key_type))]
 #[diesel(table_name = public_key_auth_keys)]
 pub struct PublicKeyAuthKey {
     pub public_key: String,
@@ -31,4 +31,5 @@ pub struct PublicKeyAuthKey {
     pub last_transaction_version: i64,
     pub signature_type: String,
     pub account_public_key: Option<String>,
+    pub public_key_hash: String,
 }

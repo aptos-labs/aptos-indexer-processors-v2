@@ -52,7 +52,10 @@ mod sdk_account_restoration_processor_tests {
     use super::setup_account_restoration_processor_config;
     use crate::{
         diff_test_helper::account_restoration_processor::load_data,
-        sdk_tests::test_helpers::{DEFAULT_OUTPUT_FOLDER, run_processor_test, validate_json},
+        sdk_tests::{
+            ml_dsa_44_tests::multi_key_transaction,
+            test_helpers::{DEFAULT_OUTPUT_FOLDER, run_processor_test, validate_json},
+        },
     };
     use aptos_indexer_processor_sdk::testing_framework::{
         cli_parser::get_test_config,
@@ -67,9 +70,11 @@ mod sdk_account_restoration_processor_tests {
         IMPORTED_TESTNET_TXNS_6617300504_ACCOUNT_RESTORATION_VERIFIED_KEY_ROTATION_TO_MULTI_ED_TXN,
         IMPORTED_TESTNET_TXNS_6617355090_MULTI_ED_TXN,
     };
+    use diesel::{Connection, PgConnection, QueryDsl, RunQueryDsl, dsl::sql, sql_types::Bool};
     use processor::{
         config::processor_config::ProcessorConfig,
         processors::account_restoration::account_restoration_processor::AccountRestorationProcessor,
+        schema::public_key_auth_keys,
     };
 
     pub const IMPORTED_LOCALNET_TXNS_KEYLESS_BACKUP_TXN: &[u8] =
@@ -240,6 +245,29 @@ mod sdk_account_restoration_processor_tests {
             None,
         )
         .await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_ml_dsa_44_multi_key() {
+        let db = setup_db().await;
+        // The second transaction from the account updates the rows in place.
+        for (version, test_case_name) in [
+            (10, "test_ml_dsa_44_multi_key_1"),
+            (11, "test_ml_dsa_44_multi_key_2"),
+        ] {
+            let txn = serde_json::to_vec(&multi_key_transaction(version)).unwrap();
+            process_transactions(&[&txn], Some(test_case_name.to_string()), &db, None).await;
+        }
+
+        // The stored hash matches the migration's backfill expression.
+        let mut conn = PgConnection::establish(&db.get_db_url()).unwrap();
+        let hash_matches_backfill: Vec<bool> = public_key_auth_keys::table
+            .select(sql::<Bool>(
+                "public_key_hash = encode(sha256(convert_to(public_key, 'UTF8')), 'hex')",
+            ))
+            .load(&mut conn)
+            .unwrap();
+        assert_eq!(hash_matches_backfill, [true, true]);
     }
 
     async fn setup_db() -> PostgresTestDatabase {
