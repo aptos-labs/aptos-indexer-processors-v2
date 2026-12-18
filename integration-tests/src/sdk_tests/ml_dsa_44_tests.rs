@@ -211,7 +211,7 @@ fn hex_vector(pointer: &str) -> String {
     format!("0x{}", vector(pointer))
 }
 
-fn vector_bytes(pointer: &str) -> Vec<u8> {
+pub(super) fn vector_bytes(pointer: &str) -> Vec<u8> {
     hex::decode(vector(pointer)).unwrap()
 }
 

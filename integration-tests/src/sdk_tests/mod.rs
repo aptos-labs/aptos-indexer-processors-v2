@@ -16,6 +16,8 @@ pub mod fungible_asset_processor_tests;
 #[cfg(test)]
 mod ml_dsa_44_tests;
 #[cfg(test)]
+mod multi_key_tests;
+#[cfg(test)]
 pub mod multisig_account_processor_tests;
 #[cfg(test)]
 pub mod objects_processor_tests;

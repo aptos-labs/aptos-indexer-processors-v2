@@ -157,6 +157,18 @@ pub static SHELBY_EVENTS_SKIPPED_TOTAL: Lazy<IntCounterVec> = Lazy::new(|| {
     .unwrap()
 });
 
+/// MultiKeys the account restoration processor did not index, by where the
+/// MultiKey came from (`signature` or `rotation_event`) and why. The account
+/// cannot be recovered through `public_key_auth_keys` until it is indexed.
+pub static ACCOUNT_RESTORATION_MULTI_KEYS_SKIPPED_TOTAL: Lazy<IntCounterVec> = Lazy::new(|| {
+    register_int_counter_vec!(
+        "indexer_account_restoration_multi_keys_skipped_total",
+        "Count of MultiKeys the account restoration processor did not index",
+        &["source", "reason"]
+    )
+    .unwrap()
+});
+
 /// Seconds between now() and the latest processed block timestamp.
 /// First-class paging signal — aggregate alerts should AND against
 /// this < threshold to avoid firing on stale data.

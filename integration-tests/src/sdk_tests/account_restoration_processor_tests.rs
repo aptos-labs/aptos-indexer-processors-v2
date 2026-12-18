@@ -54,6 +54,9 @@ mod sdk_account_restoration_processor_tests {
         diff_test_helper::account_restoration_processor::load_data,
         sdk_tests::{
             ml_dsa_44_tests::multi_key_transaction,
+            multi_key_tests::{
+                NEW_AUTH_KEY, ml_dsa_44_keys, multi_key_signature, user_transaction,
+            },
             test_helpers::{DEFAULT_OUTPUT_FOLDER, run_processor_test, validate_json},
         },
     };
@@ -256,6 +259,22 @@ mod sdk_account_restoration_processor_tests {
             let txn = serde_json::to_vec(&multi_key_transaction(version)).unwrap();
             process_transactions(&[&txn], Some(test_case_name.to_string()), &db, None).await;
         }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_multi_key_of_five_ml_dsa_44_keys() {
+        let db = setup_db().await;
+        // Its account_public_key is 13156 characters.
+        let signature = multi_key_signature(ml_dsa_44_keys(5), 1, &[0]);
+        let entry_function = "0x1::aptos_account::transfer";
+        let txn = user_transaction(1, signature, entry_function, vec![], NEW_AUTH_KEY);
+        process_transactions(
+            &[&serde_json::to_vec(&txn).unwrap()],
+            Some("test_multi_key_of_five_ml_dsa_44_keys".to_string()),
+            &db,
+            None,
+        )
+        .await;
     }
 
     async fn setup_db() -> PostgresTestDatabase {
