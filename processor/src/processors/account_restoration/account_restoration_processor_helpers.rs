@@ -6,8 +6,7 @@ use crate::{
     db::resources::V2TokenResource,
     processors::account_restoration::account_restoration_models::{
         account_restoration_utils::KeyRotationToPublicKeyEvent,
-        auth_key_account_addresses::AuthKeyAccountAddress,
-        public_key_auth_keys::{PublicKeyAuthKey, public_key_hash},
+        auth_key_account_addresses::AuthKeyAccountAddress, public_key_auth_keys::PublicKeyAuthKey,
     },
 };
 use ahash::AHashMap;
@@ -220,7 +219,6 @@ fn deduplicate_public_key_auth_keys(
                 (last_transaction_version, is_public_key_used, account_public_key, signature_type),
             )| {
                 PublicKeyAuthKey {
-                    public_key_hash: public_key_hash(&public_key),
                     public_key,
                     public_key_type,
                     auth_key,

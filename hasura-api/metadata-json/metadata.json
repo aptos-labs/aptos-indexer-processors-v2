@@ -1209,6 +1209,7 @@
                     "account_public_key",
                     "auth_key",
                     "public_key",
+                    "public_key_hash",
                     "public_key_type",
                     "signature_type"
                   ],

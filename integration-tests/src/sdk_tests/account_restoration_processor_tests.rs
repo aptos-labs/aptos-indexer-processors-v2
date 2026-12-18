@@ -70,11 +70,9 @@ mod sdk_account_restoration_processor_tests {
         IMPORTED_TESTNET_TXNS_6617300504_ACCOUNT_RESTORATION_VERIFIED_KEY_ROTATION_TO_MULTI_ED_TXN,
         IMPORTED_TESTNET_TXNS_6617355090_MULTI_ED_TXN,
     };
-    use diesel::{Connection, PgConnection, QueryDsl, RunQueryDsl, dsl::sql, sql_types::Bool};
     use processor::{
         config::processor_config::ProcessorConfig,
         processors::account_restoration::account_restoration_processor::AccountRestorationProcessor,
-        schema::public_key_auth_keys,
     };
 
     pub const IMPORTED_LOCALNET_TXNS_KEYLESS_BACKUP_TXN: &[u8] =
@@ -258,16 +256,6 @@ mod sdk_account_restoration_processor_tests {
             let txn = serde_json::to_vec(&multi_key_transaction(version)).unwrap();
             process_transactions(&[&txn], Some(test_case_name.to_string()), &db, None).await;
         }
-
-        // The stored hash matches the migration's backfill expression.
-        let mut conn = PgConnection::establish(&db.get_db_url()).unwrap();
-        let hash_matches_backfill: Vec<bool> = public_key_auth_keys::table
-            .select(sql::<Bool>(
-                "public_key_hash = encode(sha256(convert_to(public_key, 'UTF8')), 'hex')",
-            ))
-            .load(&mut conn)
-            .unwrap();
-        assert_eq!(hash_matches_backfill, [true, true]);
     }
 
     async fn setup_db() -> PostgresTestDatabase {

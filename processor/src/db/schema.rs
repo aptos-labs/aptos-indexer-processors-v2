@@ -867,8 +867,7 @@ diesel::table! {
         last_transaction_version -> Int8,
         #[max_length = 50]
         signature_type -> Varchar,
-        #[max_length = 13000]
-        account_public_key -> Nullable<Varchar>,
+        account_public_key -> Nullable<Text>,
         #[max_length = 64]
         public_key_hash -> Varchar,
     }

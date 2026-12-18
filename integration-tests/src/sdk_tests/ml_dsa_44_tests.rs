@@ -14,7 +14,7 @@ use processor::processors::{
     account_restoration::{
         account_restoration_models::{
             account_restoration_utils::KeyRotationToPublicKeyEvent,
-            public_key_auth_keys::{PublicKeyAuthKeyHelper, public_key_hash},
+            public_key_auth_keys::PublicKeyAuthKeyHelper,
         },
         account_restoration_processor_helpers::parse_account_restoration_models,
     },
@@ -30,17 +30,6 @@ const SCHEME: &str = "ml_dsa_44";
 // `keys.multi_key_address` in the vectors: the MultiKey account and its auth key.
 const MULTI_KEY_ADDRESS: &str =
     "0x5389dedb78862bd56dfab7458c2ce289d19273207526ac9408b570b995af4bcb";
-// The migration's backfill expression,
-// `encode(sha256(convert_to(public_key, 'UTF8')), 'hex')`, as Postgres 16
-// evaluates it for the ML-DSA-44 key.
-const ML_DSA_KEY_SQL_HASH: &str =
-    "4ecaf00bea793189d7ffcce0da126f1b3be7af6689fb1db9e3cbc885f511fa68";
-
-#[test]
-fn public_key_hash_matches_migration_backfill() {
-    let key = hex_vector("/keys/ml_dsa_public_key_hex");
-    assert_eq!(public_key_hash(&key), ML_DSA_KEY_SQL_HASH);
-}
 
 #[test]
 fn multikey_signature_records_ml_dsa_44_key() {
@@ -75,9 +64,10 @@ fn multikey_signer_indexes_ml_dsa_44_key() {
 
     let ml_dsa_key = hex_vector("/keys/ml_dsa_public_key_hex");
     assert_eq!(keys.len(), 2);
-    assert!(keys.iter().any(|key| key.public_key == ml_dsa_key
-        && key.public_key_type == SCHEME
-        && key.public_key_hash == ML_DSA_KEY_SQL_HASH));
+    assert!(
+        keys.iter()
+            .any(|key| key.public_key == ml_dsa_key && key.public_key_type == SCHEME)
+    );
     for key in keys {
         assert_eq!(key.auth_key, MULTI_KEY_ADDRESS);
         assert_eq!(

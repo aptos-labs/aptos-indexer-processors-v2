@@ -5,12 +5,16 @@
 
 ALTER TABLE public_key_auth_keys ALTER COLUMN public_key TYPE TEXT;
 
--- Lowercase hex SHA-256 of the UTF-8 bytes of `public_key`, as the processor
--- computes it.
-ALTER TABLE public_key_auth_keys ADD COLUMN public_key_hash VARCHAR(64);
-UPDATE public_key_auth_keys
-SET public_key_hash = encode(sha256(convert_to(public_key, 'UTF8')), 'hex');
-ALTER TABLE public_key_auth_keys ALTER COLUMN public_key_hash SET NOT NULL;
+-- A MultiKey holds up to 32 keys, so its serialized form can be far longer
+-- than 13000 characters: 5 ML-DSA-44 keys already exceed it.
+ALTER TABLE public_key_auth_keys ALTER COLUMN account_public_key TYPE TEXT;
+
+-- Lowercase hex SHA-256 of the key string. Keys are stored as `0x`-prefixed
+-- hex, which contains no backslash, so the bytea cast yields the string's
+-- UTF-8 bytes.
+ALTER TABLE public_key_auth_keys
+ADD COLUMN public_key_hash VARCHAR(64)
+GENERATED ALWAYS AS (encode(sha256(public_key::bytea), 'hex')) STORED;
 
 ALTER TABLE public_key_auth_keys DROP CONSTRAINT public_key_auth_keys_pkey;
 ALTER TABLE public_key_auth_keys
