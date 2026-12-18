@@ -13,7 +13,7 @@ license = "Apache-2.0"
 publish = false
 repository = "https://github.com/aptos-labs/aptos-indexer-processors-v2"
 # This needs to match aptos-core's version to run the processors in the CLI. 
-rust-version = "1.93.1"
+rust-version = "1.100"
 
 [workspace.dependencies]
 
@@ -24,10 +24,10 @@ anyhow = "1.0.105"
 # https://github.com/aptos-labs/aptos-indexer-processors/pull/325
 # Do NOT enable the testing_framework feature here, it is conditionally enabled as a dev dependency
 # in the integration-tests/Cargo.toml file.
-aptos-indexer-processor-sdk = { git = "https://github.com/aptos-labs/aptos-indexer-processor-sdk.git", rev = "0e519f1d484c1ba25c03ecf9a203665a8e830b57", features = [
+aptos-indexer-processor-sdk = { git = "https://github.com/aptos-labs/aptos-indexer-processor-sdk.git", tag = "aptos-indexer-processor-sdk-v2.5.0", features = [
     "postgres_partial",
 ] }
-aptos-indexer-test-transactions = { git = "https://github.com/aptos-labs/aptos-core.git", rev = "5a42c96be3ac94ef85ab6e53b618390dd343852f" }
+aptos-indexer-test-transactions = { git = "https://github.com/aptos-labs/aptos-core.git", rev = "b7d7c56eeb936c48935d57335ac940ca656983e4" }
 assert-json-diff = "2.0.2"
 async-trait = "0.1.89"
 axum = "0.7.9"

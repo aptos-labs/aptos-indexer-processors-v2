@@ -38,6 +38,7 @@ aptos-indexer-processor-sdk = { workspace = true, features = [
     "testing_framework",
 ] }
 futures = { workspace = true }
+hex = { workspace = true }
 processor = { workspace = true }
 tempfile = { workspace = true }
 tonic = { workspace = true }

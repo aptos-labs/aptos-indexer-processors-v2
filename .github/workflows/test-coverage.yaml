@@ -39,9 +39,9 @@ jobs:
         working-directory: .
 
       - run: rustup component add llvm-tools-preview
-      - uses: taiki-e/install-action@4fedbddde88aab767a45a011661f832d68202716 # pin@v2.33.28
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # pin@v2.91.4
         with:
-          tool: nextest,cargo-llvm-cov
+          tool: nextest,cargo-llvm-cov@0.9.4
       - run: docker run --detach -p 5432:5432 cimg/postgres:14.2
       - run: cargo llvm-cov nextest --lcov --output-path lcov_unit.info -vv --ignore-run-fail --workspace
         env:
